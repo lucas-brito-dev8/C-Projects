@@ -13,7 +13,7 @@ int parser_arguments(int argc, char *argv[], Arguments *args);
 int main(int argc, char *argv[]) {
     Arguments args;
 
-    if (!parser_arguments(argc, argv, &args)) {
+    if (parser_arguments(argc, argv, &args) == 1) {
         printf("Error. Invalid arguments.\n");
         return 1;
     }
@@ -26,7 +26,8 @@ int main(int argc, char *argv[]) {
     FILE *fp = fopen(args.file, "r");
 
     if (fp == NULL) {
-        return 0;
+        printf("Error. File doesn't exist.\n");
+        return 1;
     }
 
     char line[1024];
@@ -38,14 +39,16 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    return 1;
+    return 0;
 }
 
 //validate user input arguments
 int parser_arguments(int argc, char *argv[], Arguments *args) {
     if (argc < 4 || argc > 5 || strcmp(argv[1], "grep") != 0) {
-        return 0;
+        return 1;
     }
+
+    char *VALID_FLAGS[2] = { "-i", "-c" };
 
     args->flag = NULL;
     args->file = argv[argc - 1];
@@ -55,6 +58,17 @@ int parser_arguments(int argc, char *argv[], Arguments *args) {
         args->text = argv[3];
     } else {
         args->text = argv[2];
+    }
+
+    if (args->flag != NULL) {
+        for (int i = 0; i < 2; i++) {
+            if (strcmp(VALID_FLAGS[i], args->flag) == 0) {
+                break;
+            } else if (i == 1) {
+                printf("Error. Invalid %s flag.\n", args->flag);
+                return 1;
+            }
+        }
     }
 
     return 0;

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 typedef struct {
     char *flag;
@@ -9,6 +10,7 @@ typedef struct {
 } Arguments;
 
 int parser_arguments(int argc, char *argv[], Arguments *args);
+int i_flag(FILE *file, char *text);
 
 int main(int argc, char *argv[]) {
     Arguments args;
@@ -22,7 +24,6 @@ int main(int argc, char *argv[]) {
     args.text;
     args.file;
 
-    //open file
     FILE *fp = fopen(args.file, "r");
 
     if (fp == NULL) {
@@ -30,19 +31,26 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    if (args.flag != NULL && strcmp(args.flag,"-i") == 0) {
+        i_flag(fp, args.text);
+        fclose(fp);
+
+        return 0;
+    }
+
     char line[1024];
 
-    //read each file line, and stores it on list line
     while(fgets(line, sizeof(line), fp) != NULL) {
         if (strstr(line, args.text) != NULL) {
             printf("%s\n", line);
         }
     }
 
+    fclose(fp);
+
     return 0;
 }
 
-//validate user input arguments
 int parser_arguments(int argc, char *argv[], Arguments *args) {
     if (argc < 4 || argc > 5 || strcmp(argv[1], "grep") != 0) {
         return 1;
@@ -68,6 +76,33 @@ int parser_arguments(int argc, char *argv[], Arguments *args) {
                 printf("Error. Invalid %s flag.\n", args->flag);
                 return 1;
             }
+        }
+    }
+
+    return 0;
+}
+
+int i_flag(FILE *file, char *text) {
+    char line[1024];
+    char toLowerLine[1024];
+
+    for (int j = 0; j < strlen(text); j++) {
+        text[j] = tolower((unsigned char)text[j]);
+    }
+
+    while(fgets(line, sizeof(line), file) != NULL) {
+        int i = 0;
+
+        while (line[i] != '\0') {
+            char toLower = tolower((unsigned char) line[i]);
+            toLowerLine[i] = toLower;
+            i++;
+        }
+
+        toLowerLine[i] = '\0';
+
+        if (strstr(toLowerLine, text) != NULL) {
+            printf("%s\n", line);
         }
     }
 
